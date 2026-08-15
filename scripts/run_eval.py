@@ -39,15 +39,21 @@ def load_cases() -> list[dict]:
     return cases
 
 
+def _rubric_hit(rubric: str, reply_s: str) -> bool:
+    """rubric 支援同義詞組：「a|b|c」任何一個命中就算（每個選項都會轉簡體再匹配）。"""
+    return any(_simplify(alt).lower() in reply_s for alt in rubric.split("|"))
+
+
 def run_case(case: dict, verbose: bool = False) -> dict:
     from app.agent import run_agent
 
-    result = run_agent(case["input"])
+    # persist=False：eval 訊息唔好寫入對話歷史
+    result = run_agent(case["input"], persist=False)
     reply = result["reply"]
     reply_s = _simplify(reply).lower()
     checks = []
     for rubric in case["rubrics"]:
-        hit = _simplify(rubric).lower() in reply_s
+        hit = _rubric_hit(rubric, reply_s)
         checks.append({"rubric": rubric, "hit": hit})
     passed = all(c["hit"] for c in checks) and result["error"] is None
     if verbose:

@@ -16,7 +16,7 @@ def _tool_summary(name: str, result: str) -> str:
     return one_line[:200] + ("…" if len(one_line) > 200 else "")
 
 
-def stream_agent(user_message: str) -> Iterator[dict[str, Any]]:
+def stream_agent(user_message: str, persist: bool = True) -> Iterator[dict[str, Any]]:
     """執行 agent loop，串流 yield 事件：
 
     {"type": "status", "message": ...}
@@ -24,6 +24,8 @@ def stream_agent(user_message: str) -> Iterator[dict[str, Any]]:
     {"type": "token", "content": ...}
     {"type": "done", "content": ..., "trace": [...]}
     {"type": "error", "message": ...}
+
+    persist=False 時唔會寫入對話歷史（用於 eval / 測試）。
     """
     try:
         llm.require_api_key()
@@ -80,23 +82,24 @@ def stream_agent(user_message: str) -> Iterator[dict[str, Any]]:
         reply = "".join(content_parts).strip()
         if not reply:
             reply = "抱歉，我暫時未能整理到完整答案，可以再問一次或者換個講法？"
-        db.append_message("user", user_message)
-        db.append_message("assistant", reply)
+        if persist:
+            db.append_message("user", user_message)
+            db.append_message("assistant", reply)
         yield {"type": "done", "content": reply, "trace": trace}
-    except llm.config.__class__ and RuntimeError as exc:
+    except RuntimeError as exc:
         # API key 缺失
         yield {"type": "error", "message": str(exc)}
     except Exception as exc:  # noqa: BLE001 — 網絡錯誤等，回傳可讀錯誤
         yield {"type": "error", "message": f"呼叫 AI 服務時出錯：{exc}"}
 
 
-def run_agent(user_message: str) -> dict[str, Any]:
+def run_agent(user_message: str, persist: bool = True) -> dict[str, Any]:
     """非串流版本：收齊 stream_agent 嘅事件，回傳 {reply, trace, tools_used, error}。"""
     reply_parts: list[str] = []
     trace: list[dict[str, Any]] = []
     tools_used: list[str] = []
     error: str | None = None
-    for event in stream_agent(user_message):
+    for event in stream_agent(user_message, persist=persist):
         t = event["type"]
         if t == "token":
             reply_parts.append(event["content"])
