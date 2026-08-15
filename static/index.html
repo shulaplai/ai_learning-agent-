@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 學習嚮導 — 學習 AI Agent 開發</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23b03a2e'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='%23faf6ec' font-family='serif'%3E學%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="seal">學</div>
+  <div class="brand">
+    <h1>AI 學習嚮導</h1>
+    <div class="sub">按 AgentGuide 課程學 AI Agent 開發</div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-view="chat" class="active">對話</button>
+    <button data-view="progress">計劃進度</button>
+    <button data-view="practice">實戰項目</button>
+    <button data-view="review">項目評審</button>
+  </nav>
+  <div class="health" id="health"><span class="dot" id="health-dot"></span><span id="health-text">檢查中…</span></div>
+</header>
+
+<main id="view-chat" class="active">
+  <div class="chat-wrap">
+    <div class="chat-log" id="chat-log">
+      <div class="msg tutor">
+        <div class="avatar">學</div>
+        <div class="bubble" id="welcome-bubble">
+          <p>你好！我係<strong>AI 學習嚮導</strong>，會按 <strong>AgentGuide</strong> 課程幫你學 AI Agent 開發。</p>
+          <p>你可以：</p>
+          <ul>
+            <li>問我課程概念（例如「咩係 ReAct？」、「Agent 同 Workflow 有咩分別？」）</li>
+            <li>叫我出測驗考你，答完幫你評分</li>
+            <li>睇你嘅學習計劃同進度</li>
+            <li>帶你睇 <strong>實戰項目</strong>（頭 7 日、paper-agent、travel-agent、web-agent）</li>
+            <li>評審你其他 project，指出改進方向</li>
+          </ul>
+          <p>想由邊度開始？</p>
+        </div>
+      </div>
+    </div>
+    <div class="chat-input">
+      <textarea id="chat-input" rows="1" placeholder="問我任何 Agent 相關問題…（Enter 送出，Shift+Enter 換行）"></textarea>
+      <button id="chat-send">送出</button>
+    </div>
+    <div class="suggest-row" id="suggest-row">
+      <button data-q="咩係 ReAct？同 agent loop 有咩關係？">咩係 ReAct？</button>
+      <button data-q="Agent 同 Workflow 有咩分別？">Agent vs Workflow</button>
+      <button data-q="幫我出 agent-loop 嘅測驗">出測驗</button>
+      <button data-q="我而家嘅學習計劃同進度係點？">睇我嘅進度</button>
+      <button data-q="RAG 係咩？點解要學？">咩係 RAG？</button>
+    </div>
+  </div>
+</main>
+
+<main id="view-progress">
+  <div class="view-title">
+    <div class="chapter-label">Progress &amp; Assessment</div>
+    <h2>計劃進度 · 測驗 · 水平趨勢</h2>
+    <p>長期記錄你嘅水平同測驗成績，偵測弱點，調整教學難度。</p>
+  </div>
+
+  <div class="grid grid-2">
+    <div>
+      <div class="card">
+        <h3><span class="seal-mini">試</span>測驗練習</h3>
+        <div class="quiz-controls">
+          <select id="quiz-topic"></select>
+          <select id="quiz-difficulty">
+            <option value="">自動（按水平）</option>
+            <option>基礎</option>
+            <option>進階</option>
+            <option>挑戰</option>
+          </select>
+          <button id="quiz-generate">出題</button>
+        </div>
+        <div id="quiz-questions"><div class="empty">揀個主題，出題考自己。</div></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="seal-mini">績</span>測驗歷史</h3>
+        <div id="quiz-history"><div class="empty">未有測驗記錄。</div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3><span class="seal-mini">級</span>主題水平（0–5）</h3>
+        <div id="level-bars"><div class="empty">載入中…</div></div>
+        <div class="hint" style="margin-top:10px">水平會由測驗成績同自評綜合更新。</div>
+      </div>
+
+      <div class="card">
+        <h3><span class="seal-mini">弱</span>弱點提示</h3>
+        <div id="weak-points"><div class="empty">暫時未有明顯弱點。</div></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="seal-mini">程</span>學習計劃（roadmap）</h3>
+        <div id="plan-list"><div class="empty">載入中…</div></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="seal-mini">圖</span>水平趨勢</h3>
+        <div class="quiz-controls" style="margin-bottom:8px">
+          <select id="chart-topic"></select>
+        </div>
+        <div id="level-chart"><div class="empty">揀一個主題睇趨勢。</div></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<main id="view-practice">
+  <div class="view-title">
+    <div class="chapter-label">Hands-on Projects</div>
+    <h2>實戰項目引導</h2>
+    <p>由頭 7 日嘅最小 Agent 骨架，到 6 個項目藍圖，一步步動手做。</p>
+  </div>
+  <div class="grid grid-2b">
+    <div>
+      <div class="project-card active" data-key="7days" data-label="頭 7 日">
+        <div class="pc-key">Quick Start</div>
+        <h3>頭 7 日：最小 Agent 骨架</h3>
+        <p>Day 1 建立邊界 → Day 2 手寫 Agent Loop → Day 3 工具設計 → Day 4 上下文工程 → Day 5 評測集 → Day 6 項目化 → Day 7 復盤</p>
+      </div>
+      <div class="grid-2" style="margin-top:16px">
+        <div class="project-card" data-key="paper-agent" data-label="論文研讀 Agent">
+          <div class="pc-key">Project 01</div>
+          <h3>Paper Agent</h3>
+          <p>論文研讀 Agent 項目藍圖（研究方向）</p>
+        </div>
+        <div class="project-card" data-key="travel-agent" data-label="旅行規劃 Agent">
+          <div class="pc-key">Project 02</div>
+          <h3>Travel Agent</h3>
+          <p>旅行規劃 Agent 項目藍圖（生活方向）</p>
+        </div>
+        <div class="project-card" data-key="web-agent" data-label="Web Agent">
+          <div class="pc-key">Project 03</div>
+          <h3>Web Agent</h3>
+          <p>瀏覽器自動化 Agent 項目藍圖</p>
+        </div>
+        <div class="project-card" data-key="end-to-end" data-label="端到端項目">
+          <div class="pc-key">Project 04</div>
+          <h3>端到端項目</h3>
+          <p>完整項目集合</p>
+        </div>
+        <div class="project-card" data-key="workflows" data-label="Agent 工作流">
+          <div class="pc-key">Project 05</div>
+          <h3>Agent Workflows</h3>
+          <p>工作流項目集合</p>
+        </div>
+        <div class="project-card" data-key="collections" data-label="項目合集">
+          <div class="pc-key">Project 06</div>
+          <h3>項目合集</h3>
+          <p>更多練習項目</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="doc-pane" id="practice-pane">
+        <div class="empty">㩒左邊任何一個項目卡片睇內容。</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<main id="view-review">
+  <div class="view-title">
+    <div class="chapter-label">Project Review</div>
+    <h2>項目評審</h2>
+    <p>揀你嘅 project，我會按 AgentGuide 7 大模組（Goal/State/Context/Tools/Loop/Guardrails/Eval）幫你做結構化評估。</p>
+  </div>
+  <div class="grid grid-2b">
+    <div>
+      <div class="card">
+        <h3><span class="seal-mini">目</span>你嘅項目（PROJECTS_DIR）</h3>
+        <div id="project-list"><div class="empty">載入中…</div></div>
+      </div>
+      <div class="card">
+        <h3><span class="seal-mini">史</span>過往評審</h3>
+        <div id="review-history"><div class="empty">未有評審記錄。</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card review-report" id="review-report">
+        <div class="empty">揀左邊嘅項目開始評審。</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>AI 學習嚮導 · 課程來源：AgentGuide（adongwanai/AgentGuide） · 本地快取運行</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{"id": "teach-01", "category": "teaching", "input": "咩係 ReAct？同 agent loop 有咩關係？", "rubrics": ["observe", "think", "act", "工具", "循環"], "note": "解釋 ReAct 三步循環"}
+{"id": "teach-02", "category": "teaching", "input": "Agent 同 Workflow 有咩分別？", "rubrics": ["固定流程", "自主", "工具", "workflow", "agent"], "note": "對比兩者核心差異"}
+{"id": "teach-03", "category": "teaching", "input": "點解工具設計對 agent 咁重要？", "rubrics": ["schema", "參數", "錯誤", "描述", "工具"], "note": "工具要模型友好"}
+{"id": "teach-04", "category": "teaching", "input": "上下文工程同 prompt engineering 有咩分別？", "rubrics": ["上下文", "控制", "資訊", "進入模型", "context"], "note": "Context 係控制資訊點入模型"}
+{"id": "teach-05", "category": "teaching", "input": "RAG 係咩？有邊啲步驟？", "rubrics": ["檢索", "生成", "retrieval", "rag", "索引"], "note": "RAG 全流程"}
+{"id": "teach-06", "category": "teaching", "input": "點解 agent 需要 eval 評測？", "rubrics": ["評測", "通過率", "eval", "可重複", "案例"], "note": "冇 eval 嘅 agent 係 demo"}
+{"id": "teach-07", "category": "teaching", "input": "MCP 係咩？有咩用？", "rubrics": ["mcp", "工具", "協定", "連接"], "note": "MCP 連接工具協定"}
+{"id": "teach-08", "category": "teaching", "input": "Agent 嘅 guardrails 要做啲咩？", "rubrics": ["權限", "確認", "安全", "邊界", "guardrail"], "note": "安全守則"}
+{"id": "teach-09", "category": "teaching", "input": "我嘅學習計劃而家係點？下一步應該做咩？", "rubrics": ["stage", "計劃", "下一步"], "note": "讀取學習計劃工具"}
+{"id": "teach-10", "category": "teaching", "input": "頭 7 日計劃 Day 2 要做咩？", "rubrics": ["工具", "loop", "5 步", "trace", "day 2"], "note": "Day 2 手寫最小 loop"}
+{"id": "review-01", "category": "review", "input": "幫我睇下呢段 code：def agent_loop(prompt):\n    while True:\n        resp = call_model(prompt)\n        if resp.done: break\n    return resp.text\n呢個 loop 有咩問題？", "rubrics": ["步數", "上限", "工具", "停止", "無限"], "note": "指出無限 loop 問題"}
+{"id": "review-02", "category": "review", "input": "我嘅 project 得一個 main.py 直接 call API 然後 print 答案，冇 eval 冇工具。你覺得點？", "rubrics": ["評測", "eval", "工具", "結構", "改進"], "note": "指出缺 eval 同工具"}
+{"id": "review-03", "category": "review", "input": "Context 一次過塞晒成個網頁內容入 prompt，有咩問題？", "rubrics": ["成本", "截斷", "摘要", "上下文", "干擾"], "note": "上下文控制問題"}
+{"id": "review-04", "category": "review", "input": "我嘅工具 function 冇寫清楚參數格式，模型成日 call 錯。點解決？", "rubrics": ["schema", "描述", "範例", "錯誤處理", "參數"], "note": "工具 schema 設計"}
+{"id": "review-05", "category": "review", "input": "Agent 執行完任務冇留任何 trace 記錄，點解咁重要？", "rubrics": ["trace", "除錯", "記錄", "可回溯", "成本"], "note": "trace 嘅重要性"}

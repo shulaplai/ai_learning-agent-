@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 環境設定（含 API key）
+.env
+
+# 本地數據（課程快取、資料庫、報告）
+data/curriculum/
+data/curriculum_index.json
+data/agent.db
+data/reports/
+
+# 測試/工具產生
+.pytest_cache/
+*.log
