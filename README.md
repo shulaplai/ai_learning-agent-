@@ -79,6 +79,38 @@ scripts/             # sync_curriculum.py / run_eval.py
 
 **安全設計**：評審只係唯讀，有路徑穿越防護（只能讀 PROJECTS_DIR 內嘅檔案），絕對唔會執行你嘅代碼；二進制同過大檔案會自動跳過。
 
+## MCP 整合（俾 DSH / Claude Code 等 MCP client 用）
+
+學習嚮導已經包裝成 MCP server（`mcp_server.py`），任何 MCP client 都可以用佢嘅 12 個工具，例如：
+
+- `tutor_chat` — 同學習嚮導對話（教學、出測驗、評審項目）
+- `get_curriculum` / `get_learning_plan` / `update_plan_status` / `get_progress` / `get_skill_levels`
+- `generate_quiz` / `grade_answer`
+- `list_projects` / `review_project` / `export_progress_report` / `recommend_next`
+
+```bash
+# 直接跑（stdio transport）
+.venv/bin/python mcp_server.py
+```
+
+**接 DSH（DeepSeek Harness）**：DSH 內置 MCP client（`@deepseek-ai/dsh-mcp-client`），喺
+`~/.dsh/profiles/web/cordis.patch.yml` 加呢段，然後**重啟 DSH**：
+
+```yaml
+- id: mcp-learning-tutor
+  name: '@deepseek-ai/dsh-mcp-client'
+  config:
+    serverName: learning-tutor
+    transport: stdio
+    command: <項目路徑>/.venv/bin/python
+    args: ['<項目路徑>/mcp_server.py']
+    cwd: <項目路徑>
+    toolCallTimeoutMs: 180000
+```
+
+重啟後 DSH 就會見到 `mcp__learning-tutor__tutor_chat`、`mcp__learning-tutor__generate_quiz` 等工具。
+注意：學習嚮導嘅教學對話同 DSH 對話係兩套獨立歷史（前者記錄喺 `data/agent.db`）。
+
 ## 限制
 
 - 單用戶本機應用（localhost），冇登入認證
