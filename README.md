@@ -66,7 +66,7 @@ app/
 ├── report.py        # 進度報告匯出
 └── main.py          # FastAPI 路由 + SSE 串流（Guardrails：錯誤處理、唔執行用戶代碼）
 static/              # 前端：對話 / 計劃進度 / 實戰項目 / 項目評審 四頁籤
-tests/               # 35 個單元測試 + eval_cases.jsonl（Eval）
+tests/               # 38 個單元測試 + eval_cases.jsonl（Eval）
 scripts/             # sync_curriculum.py / run_eval.py
 ```
 

@@ -1,7 +1,6 @@
 """測驗模組：出題（難度自適應）同 LLM-as-judge 評分，全部記錄入庫。"""
 from __future__ import annotations
 
-import json
 from typing import Any, Optional
 
 from . import context, db, levels, llm

@@ -42,6 +42,24 @@ def test_path_traversal_blocked(tmp_projects):
         reviewer._collect_files(tmp_projects, "../outside")
 
 
+def test_path_traversal_prefix_bypass_blocked(tmp_projects):
+    """startswith 冇分隔符時，../ 可以繞到 PROJECTS_DIR 外面嘅兄弟目錄 — 必須擋。"""
+    # 喺 PROJECTS_DIR 外面（父目錄）開一個 name 前綴相同嘅目錄
+    parent = tmp_projects.parent
+    (parent / "proj-evil").mkdir()
+    with pytest.raises(ValueError):
+        reviewer._collect_files(tmp_projects, "../proj-evil")
+    with pytest.raises(ValueError):
+        reviewer._collect_files(tmp_projects, "../outside/x")
+
+
+def test_project_name_with_separators_rejected(tmp_projects):
+    _make_project(tmp_projects, "ok", {"README.md": "# ok"})
+    for bad in ("a/b", "a\\b", "..", "../.."):
+        with pytest.raises(ValueError):
+            reviewer._collect_files(tmp_projects, bad)
+
+
 def test_collect_files_skips_binary_and_huge(tmp_projects):
     big = "x" * (100 * 1024)  # 100KB 文字檔都要被過濾？大過 64KB 跳過
     _make_project(tmp_projects, "p", {
@@ -55,6 +73,9 @@ def test_collect_files_skips_binary_and_huge(tmp_projects):
     tree, files = reviewer._collect_files(tmp_projects, "p")
     names = [f["path"] for f in files]
     assert "README.md" in names
+    # file_tree 都應該 skip 咗 .git / node_modules
+    assert not any(".git" in t for t in tree)
+    assert not any("node_modules" in t for t in tree)
     assert "main.py" in names
     assert "big.py" not in names      # 過大跳過
     assert "data.bin" not in names    # 非文字副檔名

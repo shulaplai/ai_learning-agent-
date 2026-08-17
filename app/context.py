@@ -1,7 +1,6 @@
 """分層 Context Builder：system → 學生水平摘要 → 檢索證據 → 對話歷史 → 用戶訊息。"""
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from . import db

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any, Optional
 
@@ -40,8 +41,11 @@ def list_projects() -> list[dict[str, Any]]:
 
 def _collect_files(root: Path, name: str) -> tuple[list[str], list[dict[str, str]]]:
     """收集項目檔案：最多 MAX_FILES 個文字檔，每個最多 MAX_FILE_CHARS 字元。"""
+    # 防路徑穿越：target 必須係 root 嘅直接子目錄（resolve 後邊界檢查 + 分隔符）
+    if "/" in name or "\\" in name or ".." in name:
+        raise ValueError("項目名唔可以包含路徑分隔符或 ..")
     target = (root / name).resolve()
-    if not str(target).startswith(str(root)):
+    if not str(target).startswith(str(root) + os.sep):
         raise ValueError("路徑超出 PROJECTS_DIR 範圍")
 
     candidates: list[Path] = []
@@ -53,7 +57,11 @@ def _collect_files(root: Path, name: str) -> tuple[list[str], list[dict[str, str
             continue
         if p.suffix.lower() not in TEXT_EXTENSIONS:
             continue
-        if p.stat().st_size > 64 * 1024:  # 跳過大檔案
+        try:
+            size = p.stat().st_size
+        except OSError:
+            continue
+        if size > 64 * 1024:  # 跳過大檔案
             continue
         candidates.append(p)
 
@@ -69,7 +77,15 @@ def _collect_files(root: Path, name: str) -> tuple[list[str], list[dict[str, str
     candidates.sort(key=_rank)
     selected = candidates[:MAX_FILES]
 
-    file_tree = [p.relative_to(target).as_posix() for p in sorted(target.rglob("*")) if p.is_file()]
+    # 檔案樹（跳過 SKIP_DIRS，避免 .git / node_modules 等令 digest 爆肥）
+    file_tree = []
+    for p in sorted(target.rglob("*")):
+        if not p.is_file():
+            continue
+        rel_parts = p.relative_to(target).parts
+        if any(part in SKIP_DIRS for part in rel_parts):
+            continue
+        file_tree.append(p.relative_to(target).as_posix())
     files = []
     for p in selected:
         try:
